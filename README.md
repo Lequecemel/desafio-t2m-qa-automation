@@ -1,3 +1,4 @@
+
 # Desafio Técnico QA Sênior — Cypress + TypeScript
 
 POC de automação de testes em um único repositório, cobrindo uma API com **Restful Booker** e testes end-to-end de interface no **Sauce Demo**, utilizando Cypress 13+ e TypeScript.
@@ -16,13 +17,11 @@ Demonstrar uma abordagem de QA com foco em cobertura relevante, análise de risc
 
 Clone o repositório e entre na pasta do projeto. Instale as dependências:
 
-
 ```bash
 npm install
 ```
 
 Execute toda a suíte em modo headless:
-
 
 ```bash
 npm test
@@ -30,13 +29,11 @@ npm test
 
 Para abrir o Cypress em modo interativo:
 
-
 ```bash
 npm run test:open
 ```
 
 Executar somente os testes de API ou somente os testes de interface:
-
 
 ```bash
 npm run test:api
@@ -78,26 +75,26 @@ package.json
 
 | Área | Cenário | Prioridade | Automatizado | Observações |
 |---|---|---:|---|---|
-| API | Health check (`/ping`) | P1 | Verifica disponibilidade básica do serviço |
-| API | Autenticação válida e obtenção de token | P1 | Obtém token para operações autenticadas |
-| API | Credenciais inválidas | P1 | Verifica resposta de erro e ausência de token |
-| API | Criar reserva | P1 | Utiliza dados dinâmicos para reduzir colisões |
-| API | Consultar reserva por ID | P1 | Verifica os dados persistidos |
-| API | Atualização completa (PUT) | P1 | Operação autenticada |
-| API | Atualização parcial (PATCH) | P1 | Verifica campos alterados e preservados |
-| API | Excluir reserva | P1 | Operação autenticada |
-| API | Confirmar reserva excluída | P1 | Verifica que o registro não está mais disponível |
-| API | Criar reserva com payload incompleto | P2 | Valida comportamento de erro |
-| API | Atualizar sem autenticação | P1 | Verifica proteção de endpoint |
-| API | Filtrar reservas por nome | P2 | Usa dados gerados; ambiente compartilhado pode afetar resultado |
-| UI | Login sem preencher campos | P1 | Validação de obrigatoriedade |
-| UI | Login com credenciais inválidas | P1 | Validação da mensagem de erro |
-| UI | Login com usuário bloqueado | P1 | Valida mensagem de bloqueio |
-| UI | Login com usuário padrão e logout | P1 | Valida início e encerramento da sessão |
-| UI | Fluxo completo de compra | P1 | Produto, carrinho, checkout e confirmação |
-| UI | Checkout com campos obrigatórios vazios | P1 | Valida mensagem de campo requerido |
-| UI | `problem_user` | P2 | Valida carregamento da lista; não usa comportamento visual conhecido como critério de sucesso/falha |
-| UI | `performance_glitch_user` | P2 | Usa timeout ampliado para o comportamento de lentidão conhecido |
+| API | Health check (`/ping`) | P1 | Sim | Verifica disponibilidade básica do serviço |
+| API | Autenticação válida e obtenção de token | P1 | Sim | Obtém token para operações autenticadas |
+| API | Credenciais inválidas | P1 | Sim | Verifica resposta de erro e ausência de token |
+| API | Criar reserva | P1 | Sim | Utiliza dados dinâmicos para reduzir colisões |
+| API | Consultar reserva por ID | P1 | Sim | Verifica os dados persistidos |
+| API | Atualização completa (PUT) | P1 | Sim | Operação autenticada |
+| API | Atualização parcial (PATCH) | P1 | Sim | Verifica campos alterados e preservados |
+| API | Excluir reserva | P1 | Sim | Operação autenticada |
+| API | Confirmar reserva excluída | P1 | Sim | Verifica que o registro não está mais disponível |
+| API | Criar reserva com payload incompleto | P2 | Sim | Valida comportamento de erro |
+| API | Atualizar sem autenticação | P1 | Sim | Verifica proteção de endpoint |
+| API | Filtrar reservas por nome | P2 | Sim | Usa dados gerados e confirma a limpeza do registro |
+| UI | Login sem preencher campos | P1 | Sim | Validação de obrigatoriedade |
+| UI | Login com credenciais inválidas | P1 | Sim | Validação da mensagem de erro |
+| UI | Login com usuário bloqueado | P1 | Sim | Valida mensagem de bloqueio |
+| UI | Login com usuário padrão e logout | P1 | Sim | Valida início e encerramento da sessão |
+| UI | Fluxo completo de compra | P1 | Sim | Produto, carrinho, checkout e confirmação |
+| UI | Checkout com campos obrigatórios vazios | P1 | Sim | Valida mensagem de campo requerido |
+| UI | `problem_user` | P2 | Sim | Valida carregamento da lista; anomalia visual documentada |
+| UI | `performance_glitch_user` | P2 | Sim | Usa timeout ampliado para o comportamento de lentidão conhecido |
 
 **Critérios de priorização:** P1 representa fluxos essenciais ou riscos de maior impacto para o funcionamento/uso; P2 representa cobertura complementar ou comportamento de menor criticidade imediata. A prioridade indica importância do cenário, não ordem de execução.
 
@@ -119,11 +116,11 @@ package.json
 
 A API Restful Booker é pública, pode ser reiniciada e recebe operações de outros usuários. Para reduzir riscos:
 
-- gerar dados de teste exclusivos;
-- não depender de IDs fixos;
-- usar o ID retornado na criação;
-- tentar limpar os dados criados pelos testes;
-- concentrar validações nos dados pertencentes à execução atual.
+- Gerar dados de teste exclusivos;
+- Não depender de IDs fixos;
+- Usar o ID retornado na criação;
+- Tentar limpar os dados criados pelos testes;
+- Concentrar validações nos dados pertencentes à execução atual.
 
 O ambiente pode apresentar limitação de requisições, resets, instabilidade ou respostas transitórias. Antes de registrar um defeito, analisar status, resposta e evidências geradas pela execução.
 
@@ -149,7 +146,6 @@ O ambiente pode apresentar limitação de requisições, resets, instabilidade o
 ## 11. Configuração
 
 O projeto utiliza valores padrão para endpoints públicos e credenciais de demonstração. É possível sobrescrever configurações via variáveis de ambiente do Cypress, por exemplo:
-
 
 ```bash
 npx cypress run --env BOOKER_BASE_URL=https://restful-booker.herokuapp.com,BOOKER_USERNAME=admin,BOOKER_PASSWORD=password123

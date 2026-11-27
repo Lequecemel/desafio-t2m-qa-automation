@@ -1,3 +1,4 @@
+
 export interface BookingPayload {
   firstname: string;
   lastname: string;
@@ -24,20 +25,25 @@ export const bookingPayload = (overrides: Partial<BookingPayload> = {}): Booking
 };
 
 export const bookerBaseUrl = (): string =>
-  Cypress.env('BOOKER_BASE_URL') || 'https://restful-booker.herokuapp.com';
+  Cypress.expose('BOOKER_BASE_URL') || 'https://restful-booker.herokuapp.com';
 
 export const getBookerToken = (): Cypress.Chainable<string> => {
-  return cy.request({
-    method: 'POST',
-    url: `${bookerBaseUrl()}/auth`,
-    body: {
-      username: Cypress.env('BOOKER_USERNAME') || 'admin',
-      password: Cypress.env('BOOKER_PASSWORD') || 'password123'
-    },
-    failOnStatusCode: false
-  }).then((response) => {
-    expect(response.status).to.eq(200);
-    expect(response.body).to.have.property('token').and.be.a('string').and.not.be.empty;
-    return response.body.token as string;
-  });
+  return cy.env(['BOOKER_USERNAME', 'BOOKER_PASSWORD']).then(
+    ({ BOOKER_USERNAME, BOOKER_PASSWORD }) => {
+      return cy.request({
+        method: 'POST',
+        url: `${bookerBaseUrl()}/auth`,
+        body: {
+          username: BOOKER_USERNAME,
+          password: BOOKER_PASSWORD
+        },
+        failOnStatusCode: false,
+        log: false
+      }).then((response) => {
+        expect(response.status).to.eq(200);
+        expect(response.body).to.have.property('token').and.be.a('string').and.not.be.empty;
+        return response.body.token as string;
+      });
+    }
+  );
 };

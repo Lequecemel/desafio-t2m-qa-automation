@@ -1,3 +1,4 @@
+
 /// <reference types="cypress" />
 
 declare global {
@@ -9,11 +10,19 @@ declare global {
   }
 }
 
-Cypress.Commands.add('sauceLogin', (username = 'standard_user', password = Cypress.env('SAUCE_PASSWORD')) => {
-  cy.visit('/');
-  cy.get('[data-test="username"]').should('be.visible').type(username);
-  cy.get('[data-test="password"]').type(password, { log: false });
-  cy.get('[data-test="login-button"]').click();
+Cypress.Commands.add('sauceLogin', (username = 'standard_user', password?: string) => {
+  return cy.env(['SAUCE_PASSWORD']).then(({ SAUCE_PASSWORD }) => {
+    const resolvedPassword = password ?? SAUCE_PASSWORD;
+
+    if (typeof resolvedPassword !== 'string' || !resolvedPassword) {
+      throw new Error('SAUCE_PASSWORD não foi configurada corretamente.');
+    }
+
+    cy.visit('/');
+    cy.get('[data-test="username"]').should('be.visible').type(username);
+    cy.get('[data-test="password"]').type(resolvedPassword, { log: false });
+    cy.get('[data-test="login-button"]').click();
+  });
 });
 
 Cypress.Commands.add('sauceLogout', () => {

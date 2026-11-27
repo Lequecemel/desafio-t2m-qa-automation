@@ -1,3 +1,4 @@
+
 name: Cypress QA POC
 
 on:
@@ -9,17 +10,23 @@ jobs:
   cypress:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
       - name: Run Cypress E2E suite
         run: npm test
+
       - name: Upload failure screenshots
         if: failure()
         uses: actions/upload-artifact@v4

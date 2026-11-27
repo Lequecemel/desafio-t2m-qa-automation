@@ -1,3 +1,4 @@
+
 import { bookerBaseUrl, bookingPayload, getBookerToken } from '../../support/api';
 
 describe('Restful Booker | discovery and filters', () => {
@@ -8,26 +9,53 @@ describe('Restful Booker | discovery and filters', () => {
     });
   });
 
-  it('returns booking ids and supports name filters', () => {
+  it('returns booking ids, supports name filters and cleans up the created booking', () => {
     const payload = bookingPayload();
-    let id: number;
-    cy.request({
-      method: 'POST',
-      url: `${bookerBaseUrl()}/booking`,
-      body: payload,
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' }
-    }).then((response) => {
-      id = response.body.bookingid;
-      expect(response.status).to.eq(200);
-      cy.request(`${bookerBaseUrl()}/booking?firstname=${encodeURIComponent(payload.firstname)}&lastname=${encodeURIComponent(payload.lastname)}`)
-        .then((filterResponse) => {
+
+    getBookerToken().then((token) => {
+      cy.request({
+        method: 'POST',
+        url: `${bookerBaseUrl()}/booking`,
+        body: payload,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        }
+      }).then((createResponse) => {
+        expect(createResponse.status).to.eq(200);
+
+        const id = createResponse.body.bookingid;
+        expect(id).to.be.a('number');
+
+        cy.request(
+          `${bookerBaseUrl()}/booking?firstname=${encodeURIComponent(payload.firstname)}&lastname=${encodeURIComponent(payload.lastname)}`
+        ).then((filterResponse) => {
           expect(filterResponse.status).to.eq(200);
           expect(filterResponse.body).to.be.an('array');
-          expect(filterResponse.body.some((item: { bookingid: number }) => item.bookingid === id)).to.eq(true);
+          expect(
+            filterResponse.body.some(
+              (item: { bookingid: number }) => item.bookingid === id
+            )
+          ).to.eq(true);
         });
-      getBookerToken().then((token) => {
-        cy.request({ method: 'DELETE', url: `${bookerBaseUrl()}/booking/${id}`, headers: { Cookie: `token=${token}` }, failOnStatusCode: false })
-          .then((deleteResponse) => expect([201, 403]).to.include(deleteResponse.status));
+
+        cy.request({
+          method: 'DELETE',
+          url: `${bookerBaseUrl()}/booking/${id}`,
+          headers: {
+            Cookie: `token=${token}`
+          }
+        }).then((deleteResponse) => {
+          expect(deleteResponse.status).to.eq(201);
+
+          cy.request({
+            method: 'GET',
+            url: `${bookerBaseUrl()}/booking/${id}`,
+            failOnStatusCode: false
+          }).then((getResponse) => {
+            expect(getResponse.status).to.eq(404);
+          });
+        });
       });
     });
   });
