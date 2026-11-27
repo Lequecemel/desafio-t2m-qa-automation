@@ -1,0 +1,16 @@
+{
+  "name": "qa-senior-cypress-typescript-challenge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Senior QA POC: Cypress + TypeScript API and E2E coverage for Restful Booker and Sauce Demo.",
+  "scripts": {
+    "test": "cypress run",
+    "test:api": "cypress run --spec \"cypress/e2e/api/**/*.cy.ts\"",
+    "test:ui": "cypress run --spec \"cypress/e2e/ui/**/*.cy.ts\"",
+    "test:open": "cypress open"
+  },
+  "devDependencies": {
+    "cypress": "^15.21.2",
+    "typescript": "^5.7.3"
+  }
+}
